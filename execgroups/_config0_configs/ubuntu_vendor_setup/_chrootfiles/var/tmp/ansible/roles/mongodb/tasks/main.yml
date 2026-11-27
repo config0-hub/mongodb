@@ -37,13 +37,16 @@
   when: item.path | basename != 'mongodb-org-' ~ mongodb_repo_version ~ '.list'
   become: true
 
+# Written to a temporary file and moved into place only after curl and gpg
+# succeed, so a failed download leaves no keyring for creates: to skip.
 - name: Download MongoDB GPG key and add to keyring
   shell: |
     set -e
     umask 022
     set -o pipefail
-    curl -sL https://www.mongodb.org/static/pgp/server-{{ mongodb_repo_version }}.asc | \
-    gpg --dearmor > /usr/share/keyrings/mongodb-server-{{ mongodb_repo_version }}.gpg
+    curl -fsSL https://www.mongodb.org/static/pgp/server-{{ mongodb_repo_version }}.asc | \
+    gpg --dearmor > /usr/share/keyrings/mongodb-server-{{ mongodb_repo_version }}.gpg.tmp
+    mv /usr/share/keyrings/mongodb-server-{{ mongodb_repo_version }}.gpg.tmp /usr/share/keyrings/mongodb-server-{{ mongodb_repo_version }}.gpg
   args:
     creates: "/usr/share/keyrings/mongodb-server-{{ mongodb_repo_version }}.gpg"
     executable: /bin/bash
