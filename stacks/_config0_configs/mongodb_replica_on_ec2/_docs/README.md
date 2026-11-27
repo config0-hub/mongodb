@@ -15,6 +15,7 @@ The admin login is a random user name and password unless the user chooses it. T
 | Name | Description | Default |
 |------|-------------|---------|
 | mongodb_cluster | MongoDB cluster name | &nbsp; |
+| num_of_replicas | MongoDB replica count | 1 |
 | ssh_key_name | Existing EC2 key pair required by the EC2 stack; not used for configuration transport | &nbsp; |
 | instance_profile_name | Instance profile promoted by the SSM engine install record | &nbsp; |
 | managed_tag_key | Managed tag key promoted by the SSM engine install record | &nbsp; |
@@ -28,9 +29,8 @@ The admin login is a random user name and password unless the user chooses it. T
 
 | Name | Description | Default |
 |------|-------------|---------|
-| num_of_replicas | MongoDB replica count | 1 |
 | ami | AMI ID | null |
-| ami_filter | Ubuntu Noble AMI filter | ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-* |
+| ami_filter | Ubuntu Noble AMI filter | ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-20260714 |
 | ami_owner | Canonical Ubuntu AMI owner | 099720109477 |
 | aws_default_region | Default AWS region | us-east-1 |
 | mongodb_username | MongoDB admin username | _random |
@@ -38,6 +38,7 @@ The admin login is a random user name and password unless the user chooses it. T
 | mongodb_username_key | Key of the project's input-variable set that holds the admin username; replaces `mongodb_username` | null |
 | mongodb_password_key | Key of the project's input-variable set that holds the admin password; replaces `mongodb_password` | null |
 | config_network | Configuration network (`private` or `public`) | private |
+| associate_public_ip_address | Associate public IP address with instance | false |
 | instance_type | EC2 instance type | t3.micro |
 | disksize | Root disk size in GB | 20 |
 | labels | Resource labels | null |
