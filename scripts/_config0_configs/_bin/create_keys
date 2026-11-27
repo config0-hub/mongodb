@@ -121,11 +121,11 @@ class Main(ResourceCmdHelper):
             
             # Read the PEM file contents
             cmd = 'cat mongodb.pem'
-            results = self.execute(cmd, output_to_json=False)
+            results = self.execute(cmd, output_to_json=False, print_out=False)
             
             # Read the CA certificate
             ca_cmd = 'cat ca.pem'
-            ca_results = self.execute(ca_cmd, output_to_json=False)
+            ca_results = self.execute(ca_cmd, output_to_json=False, print_out=False)
             
             # Create resource metadata for server certificate+key
             resource = {
@@ -209,7 +209,7 @@ class Main(ResourceCmdHelper):
     
             # Read the PEM file contents
             cmd = 'cat mongodb.pem'
-            results = self.execute(cmd, output_to_json=False)
+            results = self.execute(cmd, output_to_json=False, print_out=False)
             
             # Create resource metadata
             resource = {
@@ -252,7 +252,7 @@ class Main(ResourceCmdHelper):
         """
         # MongoDB 7.0 recommended key size
         cmd = 'openssl rand -base64 756'
-        results = self.execute(cmd, output_to_json=False)
+        results = self.execute(cmd, output_to_json=False, print_out=False)
 
         # Create resource metadata
         resource = {
