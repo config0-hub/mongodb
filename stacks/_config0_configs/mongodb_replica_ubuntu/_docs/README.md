@@ -33,7 +33,6 @@ This worker stack attaches and configures each MongoDB data volume, installs Mon
 | volume_mountpoint | Data volume mount path | /var/lib/mongodb |
 | volume_fstype | Data volume filesystem | xfs |
 | device_name | Requested EBS attachment device | /dev/xvdc |
-| tf_runtime | OpenTofu runtime used by the volume attachment stack | tofu:1.10.6 |
 | cloud_tags_hash | Resource tags for the cloud provider | null |
 
 ## Dependencies

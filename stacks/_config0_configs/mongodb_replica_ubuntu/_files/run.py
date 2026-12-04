@@ -96,22 +96,18 @@ def _set_login_from_inputvars(stack):
         stack.set_variable(login, value)
 
 
-def _mongodb_env_vars(stack, mongodb_pem, mongodb_keyfile, private_ips):
+def _mongodb_env_vars(stack, private_ips):
     return {
         "METHOD": "create",
         "ANS_VAR_mongodb_pem": "secret:::mongodb_pem",
         "ANS_VAR_mongodb_keyfile": "secret:::mongodb_keyfile",
         "ANS_VAR_mongodb_port": stack.mongodb_port,
-        "ANS_VAR_mongodb_data_dir": stack.mongodb_data_dir,
+        "ANS_VAR_mongodb_dbpath": stack.mongodb_data_dir,
         "ANS_VAR_mongodb_storage_engine": stack.mongodb_storage_engine,
         "ANS_VAR_mongodb_bind_ip": stack.mongodb_bind_ip,
         "ANS_VAR_mongodb_logpath": stack.mongodb_logpath,
         "ANS_VAR_mongodb_username": "secret:::mongodb_username",
         "ANS_VAR_mongodb_password": "secret:::mongodb_password",
-        "ANS_VAR_mongodb_config_network": private_ips[0],
-        "ANS_VAR_mongodb_cluster": stack.mongodb_cluster,
-        "ANS_VAR_mongodb_private_ips": ",".join(private_ips),
-        "ANS_VAR_mongodb_config_ips": ",".join(private_ips),
         "ANS_VAR_mongodb_primary_ip": private_ips[0],
         "ANS_VAR_mongodb_secondary_ips": stack.serialize(
             private_ips[1:],
@@ -146,7 +142,6 @@ def run(stackargs):
     stack.parse.add_optional(key="volume_mountpoint", default="/var/lib/mongodb")
     stack.parse.add_optional(key="volume_fstype", default="xfs")
     stack.parse.add_optional(key="device_name", default="/dev/xvdc")
-    stack.parse.add_optional(key="tf_runtime", default="tofu:1.10.6")
     stack.parse.add_optional(key="cloud_tags_hash", default="null")
 
     stack.add_substack("config0-hub:::aws_storage::ebs_volume_attach")
@@ -181,7 +176,6 @@ def run(stackargs):
     for host_info in mongodb_hosts_info:
         overide_values = {
             "device_name": stack.device_name,
-            "tf_runtime": stack.tf_runtime,
             "aws_default_region": stack.aws_default_region,
             "volume_name": host_info["volume_name"],
             "hostname": host_info["hostname"]
@@ -228,8 +222,6 @@ def run(stackargs):
 
     base_env_vars = _mongodb_env_vars(
         stack,
-        mongodb_pem,
-        mongodb_keyfile,
         private_ips
     )
     mongodb_groups = [

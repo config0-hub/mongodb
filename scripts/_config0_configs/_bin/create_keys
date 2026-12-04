@@ -39,30 +39,20 @@ class Main(ResourceCmdHelper):
     keys using OpenSSL, primarily for MongoDB applications.
     """
 
-    def __init__(self, **kwargs):
-        """
-        Initialize the OpenSSL handler with certificate parameters.
-        
-        Args:
-            country (str): Country code for the certificate (default: "US")
-            country_state (str): State for the certificate (default: "California")
-            city (str): City for the certificate (default: "SanFrancisco")
-            cert_cn (str): Common Name for the certificate (default: "www.selfsigned.com")
-            cert_length (str): Number of days the certificate is valid (default: "1024")
-            cert_bits (str): RSA key bit length (default: "2048")
-        """
+    def __init__(self):
+        """Initialize the OpenSSL handler with fixed certificate parameters."""
         super().__init__()
         self.classname = 'OpenSSL'
         self.logger = Config0Logger(self.classname, logcategory="cloudprovider")
         self.logger.debug(f"Instantiating {self.classname}")
         
         # Certificate parameters
-        self.country = kwargs.get("country", "US")
-        self.country_state = kwargs.get("country_state", "California")
-        self.city = kwargs.get("city", "SanFrancisco")
-        self.cert_cn = kwargs.get("cert_cn", "www.selfsigned.com")
-        self.cert_length = kwargs.get("cert_length", "1024")
-        self.cert_bits = kwargs.get("cert_bits", "2048")
+        self.country = "US"
+        self.country_state = "California"
+        self.city = "SanFrancisco"
+        self.cert_cn = "www.selfsigned.com"
+        self.cert_length = "1024"
+        self.cert_bits = "2048"
         
         # Resource metadata
         self.application = "mongodb"
@@ -70,114 +60,6 @@ class Main(ResourceCmdHelper):
         self.source_method = "shellout"
         self.encrypt_fields = ["contents"]
 
-    def create_ssl(self):
-        """
-        Create an SSL certificate for MongoDB.
-        
-        Generates a PEM file containing both the certificate and private key,
-        and a separate CA certificate file for MongoDB 7.0.6+ compatibility.
-        
-        Returns:
-            None: Writes the resources to JSON files.
-        """
-        tempdir = OnDiskTmpDir()
-        basedir = os.getcwd()
-        os.chdir(tempdir.get())
-        
-        try:
-            # Generate a CA certificate (self-signed)
-            ca_key_cmd = f'openssl genrsa -out ca.key {self.cert_bits}'
-            self.execute(ca_key_cmd, output_to_json=False)
-            
-            ca_cert_cmd = (
-                f'openssl req -new -x509 -key ca.key -out ca.pem '
-                f'-subj "/C={self.country}/ST={self.country_state}/L={self.city}/O=MongoDB CA/CN={self.cert_cn} CA" '
-                f'-days {self.cert_length} -sha256'
-            )
-            self.execute(ca_cert_cmd, output_to_json=False)
-            
-            # Generate server key
-            server_key_cmd = f'openssl genrsa -out mongodb.key {self.cert_bits}'
-            self.execute(server_key_cmd, output_to_json=False)
-            
-            # Generate CSR
-            csr_cmd = (
-                f'openssl req -new -key mongodb.key -out mongodb.csr '
-                f'-subj "/C={self.country}/ST={self.country_state}/L={self.city}/O=MongoDB/CN={self.cert_cn}" '
-                f'-sha256'
-            )
-            self.execute(csr_cmd, output_to_json=False)
-            
-            # Sign server CSR with CA
-            sign_cmd = (
-                f'openssl x509 -req -in mongodb.csr -CA ca.pem -CAkey ca.key '
-                f'-CAcreateserial -out mongodb.crt -days {self.cert_length} -sha256'
-            )
-            self.execute(sign_cmd, output_to_json=False)
-            
-            # Combine key and cert into PEM file for server
-            combine_cmd = 'cat mongodb.key mongodb.crt > mongodb.pem'
-            self.execute(combine_cmd, output_to_json=False)
-            
-            # Read the PEM file contents
-            cmd = 'cat mongodb.pem'
-            results = self.execute(cmd, output_to_json=False, print_out=False)
-            
-            # Read the CA certificate
-            ca_cmd = 'cat ca.pem'
-            ca_results = self.execute(ca_cmd, output_to_json=False, print_out=False)
-            
-            # Create resource metadata for server certificate+key
-            resource = {
-                "resource_type": "ssl_pem",
-                "application": self.application,
-                "provider": self.provider,
-                "source_method": self.source_method,
-                "encrypt_fields": self.encrypt_fields,
-                "crypt_fields": self.encrypt_fields,
-                "name": f"{self.inputargs['name']}.pem",
-                "country": self.country,
-                "state": self.country_state,
-                "city": self.city,
-                "cn": self.cert_cn,
-                "length": self.cert_length,
-                "bits": self.cert_bits,
-                "contents": results["output"],
-                "no_dependency": True,
-                "tags": ["mongodb", "mongodb.pem", "pem", "ssl", "mongodb7"]
-            }
-            
-            insert_resource_id(resource)
-            self.write_resource_to_json_file(resource)
-            
-            # Create resource metadata for CA certificate
-            ca_resource = {
-                "resource_type": "ssl_ca",
-                "application": self.application,
-                "provider": self.provider,
-                "source_method": self.source_method,
-                "encrypt_fields": self.encrypt_fields,
-                "crypt_fields": self.encrypt_fields,
-                "name": f"{self.inputargs['name']}_ca.pem",
-                "country": self.country,
-                "state": self.country_state,
-                "city": self.city,
-                "cn": f"{self.cert_cn} CA",
-                "length": self.cert_length,
-                "bits": self.cert_bits,
-                "contents": ca_results["output"],
-                "no_dependency": True,
-                "tags": ["mongodb", "mongodb_ca", "ca", "ssl", "mongodb7"]
-            }
-            
-            insert_resource_id(ca_resource)
-            self.write_resource_to_json_file(ca_resource)
-            
-        finally:
-            # Ensure cleanup happens even if there's an error
-            os.chdir(basedir)
-            tempdir.delete()
-    
     def create_ssl_combined(self):
         """
         Create a combined SSL certificate for MongoDB.
@@ -294,9 +176,6 @@ if __name__ == '__main__':
     if ssl_op == "create":
         main.check_required_inputargs(keys=["name"])
         main.create()
-    elif ssl_op == "create_ssl":
-        main.check_required_inputargs(keys=["name"])
-        main.create_ssl()
     elif ssl_op == "create_ssl_combined":
         main.check_required_inputargs(keys=["name"])
         main.create_ssl_combined()
@@ -309,7 +188,7 @@ or
 script + json_input (as argument)
 
 Environmental variables:
-    SSL_OP=create/create_ssl/create_ssl_combined:
+    SSL_OP=create/create_ssl_combined:
         name (required)
         JOB_INSTANCE_ID (optional)
         SCHEDULE_ID (optional)

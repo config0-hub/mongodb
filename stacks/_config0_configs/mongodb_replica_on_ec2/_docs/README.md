@@ -22,7 +22,6 @@ The admin login is a random user name and password unless the user chooses it. T
 | managed_tag_value | Managed tag value promoted by the SSM engine install record | &nbsp; |
 | install_name | Name of the `ssm_ec2_exec_eventbridge_install` record the host orders run through | &nbsp; |
 | sg_id | Security group ID | null |
-| vpc_id | VPC network identifier | null |
 | subnet_ids | Subnet ID list | null |
 
 ### Optional Variables
@@ -37,11 +36,9 @@ The admin login is a random user name and password unless the user chooses it. T
 | mongodb_password | MongoDB admin password | _random |
 | mongodb_username_key | Key of the project's input-variable set that holds the admin username; replaces `mongodb_username` | null |
 | mongodb_password_key | Key of the project's input-variable set that holds the admin password; replaces `mongodb_password` | null |
-| config_network | Configuration network (`private` or `public`) | private |
 | associate_public_ip_address | Associate public IP address with instance | false |
 | instance_type | EC2 instance type | t3.micro |
 | disksize | Root disk size in GB | 20 |
-| labels | Resource labels | null |
 | cloud_tags_hash | Resource tags for the cloud provider | null |
 | publish_to_saas | Publish settings and private IPs to the Config0 run page | true |
 | volume_size | Data volume size in GB | 100 |

@@ -94,12 +94,6 @@ class Main(newSchedStack):
                                 tags="mongo_replica",
                                 default=None)
 
-        self.parse.add_optional(key="config_network",
-                                choices=["private", "public"],
-                                types="str",
-                                tags="mongo_replica",
-                                default="private")
-
         self.parse.add_optional(key="associate_public_ip_address",
                                 types="bool",
                                 tags="create_vm",
@@ -107,9 +101,6 @@ class Main(newSchedStack):
 
         self.parse.add_required(key="sg_id",
                                 tags="create_vm",
-                                default="null")
-
-        self.parse.add_required(key="vpc_id",
                                 default="null")
 
         self.parse.add_required(key="subnet_ids",
@@ -125,9 +116,6 @@ class Main(newSchedStack):
                                 types="int",
                                 tags="create_vm",
                                 default="20")
-
-        self.parse.add_optional(key="labels",
-                                default="null")
 
         self.parse.add_optional(key="cloud_tags_hash",
                                 types="str",
@@ -145,12 +133,12 @@ class Main(newSchedStack):
 
         self.parse.add_optional(key="volume_mountpoint",
                                 types="str",
-                                tags="create_vm,mongo_replica",
+                                tags="mongo_replica",
                                 default="/var/lib/mongodb")
 
         self.parse.add_optional(key="volume_fstype",
                                 types="str",
-                                tags="create_vm,mongo_replica",
+                                tags="mongo_replica",
                                 default="xfs")
 
         self.stack.add_substack("config0-hub:::aws::aws_ec2_server")
@@ -227,6 +215,7 @@ class Main(newSchedStack):
             output="dict"
         )
         arguments["mongodb_hosts"] = mongodb_hosts
+        arguments["mongodb_data_dir"] = self.stack.volume_mountpoint
 
         if self.stack.get_attr("publish_to_saas"):
             arguments["publish_to_saas"] = True
