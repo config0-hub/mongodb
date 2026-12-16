@@ -2,7 +2,7 @@
 
 ## Description
 
-This worker stack attaches and configures each MongoDB data volume, installs MongoDB 8.0 on every replica member, initializes the primary, and adds the secondary members. Host execgroups are delivered directly to each EC2 member through the SSM EC2 execution engine and run Ansible in localhost mode. No SSH key, bastion, remote inventory, or Docker bootstrap is used.
+This worker stack attaches and configures each MongoDB data volume, installs MongoDB 9.0 on every replica member, initializes the primary, and adds the secondary members. Host execgroups are delivered directly to each EC2 member through the SSM EC2 execution engine and run Ansible in localhost mode. No SSH key, bastion, remote inventory, or Docker bootstrap is used.
 
 ## Variables
 

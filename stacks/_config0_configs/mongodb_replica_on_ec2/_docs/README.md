@@ -2,7 +2,7 @@
 
 ## Description
 
-This stack deploys a MongoDB 8.0 replica set on EC2. It creates the PEM and keyfile resources, creates the replica members in parallel, attaches dedicated data volumes, and configures each member through the SSM EC2 execution engine. It does not create or use an SSH bastion.
+This stack deploys a MongoDB 9.0 replica set on EC2. It creates the PEM and keyfile resources, creates the replica members in parallel, attaches dedicated data volumes, and configures each member through the SSM EC2 execution engine. It does not create or use an SSH bastion.
 
 The caller supplies the `instance_profile_name`, `managed_tag_key`, and `managed_tag_value` promoted by the `ssm_ec2_exec_eventbridge_install` resource record. The EC2 stack records those values on every server so host orders can target the instance through SSM.
 
@@ -29,7 +29,7 @@ The admin login is a random user name and password unless the user chooses it. T
 | Name | Description | Default |
 |------|-------------|---------|
 | ami | AMI ID | null |
-| ami_filter | Ubuntu Noble AMI filter | ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-20260714 |
+| ami_filter | Ubuntu Noble AMI filter | ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-20261211 |
 | ami_owner | Canonical Ubuntu AMI owner | 099720109477 |
 | aws_default_region | Default AWS region | us-east-1 |
 | mongodb_username | MongoDB admin username | _random |

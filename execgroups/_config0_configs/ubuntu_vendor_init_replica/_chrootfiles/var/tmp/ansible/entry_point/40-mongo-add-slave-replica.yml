@@ -1,7 +1,7 @@
 ---
 # Localhost-mode port of legacy entry_point/40-mongo-add-slave-replica.yml.
 # mongodb_secondary_ips replaces the legacy private-secondaries inventory group.
-- name: Add secondary nodes to the MongoDB 8.0 replica set
+- name: Add secondary nodes to the MongoDB 9.0 replica set
   hosts: localhost
   connection: local
   become: true

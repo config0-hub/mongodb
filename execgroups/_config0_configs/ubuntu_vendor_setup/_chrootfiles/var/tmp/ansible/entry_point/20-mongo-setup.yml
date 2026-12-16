@@ -2,7 +2,7 @@
 # Localhost-mode port of legacy entry_point/20-mongo-setup.yml.
 # Run per node: ansible-playbook -i localhost, -c local 20-mongo-setup.yml \
 #   -e mongodb_keyfile=<b64> -e mongodb_pem=<b64> [-e mongodb_bind_ip=...]
-- name: Install and configure MongoDB 8.0
+- name: Install and configure MongoDB 9.0
   hosts: localhost
   connection: local
   become: true

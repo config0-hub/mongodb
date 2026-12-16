@@ -2,5 +2,8 @@
 mongodb_service_name: mongod
 mongodb_user: mongodb
 mongodb_group: mongodb
-# MongoDB 8.0 from the native noble (24.04) repo.
-mongodb_repo_version: "8.0"
+# MongoDB 9.0 from the native noble (24.04) repo.
+mongodb_repo_version: "9.0"
+# From 9.0 on, MongoDB names its signing key by the major version alone
+# (server-9.asc), so the key and keyring follow the major.
+mongodb_key_version: "{{ mongodb_repo_version.split('.')[0] }}"

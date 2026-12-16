@@ -1,7 +1,7 @@
 ---
 # Localhost-mode port of legacy entry_point/30-mongo-init-replica.yml.
 # mongodb_primary_ip, mongodb_username, and mongodb_password arrive as extra vars.
-- name: Initialize the MongoDB 8.0 replica set
+- name: Initialize the MongoDB 9.0 replica set
   hosts: localhost
   connection: local
   become: true

@@ -1,6 +1,6 @@
 ---
 # Ported from legacy ubuntu_vendor_setup roles/mongodb.
-# Modernizations: MongoDB 8.0 from the native noble repo (legacy inverted
+# Modernizations: MongoDB 9.0 from the native noble repo (legacy inverted
 # version pick and the noble->jammy repo hack DELETED); localhost mode.
 
 # The cache refresh rides the first install: a cache-only apt task reports
@@ -44,17 +44,17 @@
     set -e
     umask 022
     set -o pipefail
-    curl -fsSL https://www.mongodb.org/static/pgp/server-{{ mongodb_repo_version }}.asc | \
-    gpg --dearmor > /usr/share/keyrings/mongodb-server-{{ mongodb_repo_version }}.gpg.tmp
-    mv /usr/share/keyrings/mongodb-server-{{ mongodb_repo_version }}.gpg.tmp /usr/share/keyrings/mongodb-server-{{ mongodb_repo_version }}.gpg
+    curl -fsSL https://www.mongodb.org/static/pgp/server-{{ mongodb_key_version }}.asc | \
+    gpg --dearmor > /usr/share/keyrings/mongodb-server-{{ mongodb_key_version }}.gpg.tmp
+    mv /usr/share/keyrings/mongodb-server-{{ mongodb_key_version }}.gpg.tmp /usr/share/keyrings/mongodb-server-{{ mongodb_key_version }}.gpg
   args:
-    creates: "/usr/share/keyrings/mongodb-server-{{ mongodb_repo_version }}.gpg"
+    creates: "/usr/share/keyrings/mongodb-server-{{ mongodb_key_version }}.gpg"
     executable: /bin/bash
   become: true
 
 - name: Ensure MongoDB keyring is world-readable
   file:
-    path: "/usr/share/keyrings/mongodb-server-{{ mongodb_repo_version }}.gpg"
+    path: "/usr/share/keyrings/mongodb-server-{{ mongodb_key_version }}.gpg"
     owner: root
     group: root
     mode: 0644
@@ -62,7 +62,7 @@
 
 - name: Add MongoDB repository (native noble)
   copy:
-    content: "deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-{{ mongodb_repo_version }}.gpg ] https://repo.mongodb.org/apt/ubuntu noble/mongodb-org/{{ mongodb_repo_version }} multiverse\n"
+    content: "deb [ arch=amd64,arm64 signed-by=/usr/share/keyrings/mongodb-server-{{ mongodb_key_version }}.gpg ] https://repo.mongodb.org/apt/ubuntu noble/mongodb-org/{{ mongodb_repo_version }} multiverse\n"
     dest: "/etc/apt/sources.list.d/mongodb-org-{{ mongodb_repo_version }}.list"
     owner: root
     group: root
