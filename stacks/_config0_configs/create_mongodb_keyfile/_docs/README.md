@@ -1,14 +1,15 @@
-# MongoDB Create Keys
+# Create a MongoDB replica set keyfile
 
-## Description
-This stack creates a MongoDB keyfile for MongoDB replication. It provides a secure way to authenticate MongoDB instances within a replica set.
+`create_keys` runs in `create` mode and records a `symmetric_key` named
+`<basename>_keyfile`. Replica set members use the shared key to authenticate
+to one another.
 
 ## Variables
 
 ### Required
 | Name | Description | Default |
 |------|-------------|---------|
-| basename | Configuration for basename | &nbsp; |
+| basename | MongoDB cluster name used to look up the keyfile | &nbsp; |
 
 ## Dependencies
 

@@ -1,7 +1,8 @@
-# MongoDB SSL Keys Creation
+# Create a MongoDB TLS certificate and key
 
-## Description
-This stack creates MongoDB SSL keys (mongodb.pem) for secure MongoDB server connections.
+`create_keys` runs in `create_ssl_combined` mode. It combines the self-signed
+certificate and private key in one PEM file and records an `ssl_pem_combined`
+resource named `<basename>.pem`.
 
 ## Variables
 
@@ -9,7 +10,7 @@ This stack creates MongoDB SSL keys (mongodb.pem) for secure MongoDB server conn
 
 | Name | Description | Default |
 |------|-------------|---------|
-| basename | Configuration for basename | &nbsp; |
+| basename | MongoDB cluster name used to look up the PEM file | &nbsp; |
 
 ## Dependencies
 

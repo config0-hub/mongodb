@@ -31,7 +31,7 @@ from config0_publisher.resource.manage import ResourceCmdHelper
 from config0_publisher.resource.manage_output import insert_resource_id
 
 
-class Main(ResourceCmdHelper):
+class _Main(ResourceCmdHelper):
     """
     Main class for creating SSL certificates and symmetric keys.
     
@@ -159,7 +159,7 @@ if __name__ == '__main__':
     except IndexError:
         json_input = None
 
-    main = Main()
+    main = _Main()
 
     if json_input:
         main.set_inputargs(json_input=json_input)

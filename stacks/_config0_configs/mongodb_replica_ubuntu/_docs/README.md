@@ -1,8 +1,12 @@
-# MongoDB Replica Set Setup
+# Configure a MongoDB replica set on Ubuntu
 
-## Description
+The stack looks up `<mongodb_cluster>.pem` and `<mongodb_cluster>_keyfile`.
+It attaches the EBS volumes, formats and mounts them, then installs MongoDB 9.0.
+Each stage runs across all hosts in parallel and waits for all hosts to finish.
+The SSM executor runs Ansible locally on each host.
 
-This worker stack attaches and configures each MongoDB data volume, installs MongoDB 9.0 on every replica member, initializes the primary, and adds the secondary members. Host execgroups are delivered directly to each EC2 member through the SSM EC2 execution engine and run Ansible in localhost mode. No SSH key, bastion, remote inventory, or Docker bootstrap is used.
+The first host in `mongodb_hosts` initializes the replica set and adds the
+remaining hosts as secondaries.
 
 ## Variables
 
@@ -19,21 +23,21 @@ This worker stack attaches and configures each MongoDB data volume, installs Mon
 
 | Name | Description | Default |
 |------|-------------|---------|
-| mongodb_username | MongoDB admin username | _random |
-| mongodb_password | MongoDB admin password | _random |
-| mongodb_username_key | Key of the project's input-variable set that holds the admin username; replaces `mongodb_username` | null |
-| mongodb_password_key | Key of the project's input-variable set that holds the admin password; replaces `mongodb_password` | null |
-| mongodb_data_dir | MongoDB data directory | /var/lib/mongodb |
-| mongodb_storage_engine | MongoDB storage engine | wiredTiger |
-| mongodb_port | MongoDB port | 27017 |
-| mongodb_bind_ip | MongoDB bind address | 0.0.0.0 |
-| mongodb_logpath | MongoDB log path | /var/log/mongodb/mongod.log |
-| publish_creds | Publish generated credentials only when requested | false |
-| publish_to_saas | Publish values to the Config0 SaaS UI | null |
-| volume_mountpoint | Data volume mount path | /var/lib/mongodb |
-| volume_fstype | Data volume filesystem | xfs |
-| device_name | Requested EBS attachment device | /dev/xvdc |
-| cloud_tags_hash | Resource tags for the cloud provider | null |
+| mongodb_username | MongoDB admin username | `_random` |
+| mongodb_password | MongoDB admin password | `_random` |
+| mongodb_username_key | Key of the project's input-variable set that holds the admin username; replaces `mongodb_username` | `null` |
+| mongodb_password_key | Key of the project's input-variable set that holds the admin password; replaces `mongodb_password` | `null` |
+| mongodb_data_dir | MongoDB data directory | `/var/lib/mongodb` |
+| mongodb_storage_engine | MongoDB storage engine | `wiredTiger` |
+| mongodb_port | MongoDB port | `27017` |
+| mongodb_bind_ip | MongoDB bind address | `0.0.0.0` |
+| mongodb_logpath | MongoDB log path | `/var/log/mongodb/mongod.log` |
+| publish_creds | Include the admin username and password in run output when `publish_to_saas` is enabled, even for credentials supplied through input variables | `false` |
+| publish_to_saas | Show the MongoDB settings and private IPs on the run page | `null` |
+| volume_mountpoint | Data volume mount path | `/var/lib/mongodb` |
+| volume_fstype | Data volume filesystem | `xfs` |
+| device_name | Requested EBS attachment device | `/dev/xvdc` |
+| cloud_tags_hash | Resource tags for the cloud provider | `null` |
 
 ## Dependencies
 

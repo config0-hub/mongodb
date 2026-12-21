@@ -2,8 +2,10 @@
 
 The MongoDB execgroups install MongoDB 9.0 from its native Ubuntu Noble repository.
 Ansible runs on each replica member in localhost mode through the SSM execution engine.
-The shared Ansible wrapper idempotently installs `ansible-core`, converts every `ANS_VAR_*`
-environment variable to an Ansible extra variable, and runs `ANS_VAR_exec_ymls` in order.
-Member IPs, role facts, and base64-encoded keyfile and PEM material use that delivery path.
-The legacy SSH key, generated inventory, bastion, and remote-host actions were removed.
-The legacy `create_keys` shellout is ported as `scripts/_config0_configs/_bin/create_keys`.
+The Ansible wrapper installs `ansible-core` if needed and runs the playbooks in
+`ANS_VAR_exec_ymls` in order. The `ANS_VAR_*` variables supply member addresses,
+replica roles and the base64-encoded keyfile and PEM contents.
+
+`create_mongodb_keyfile` and `create_mongodb_pem` call
+`scripts/_config0_configs/_bin/create_keys`. The first stack creates a shared
+replica key. The second creates a combined TLS certificate and private key.
