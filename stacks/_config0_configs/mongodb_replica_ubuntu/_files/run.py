@@ -73,7 +73,7 @@ def _get_mongodb_hosts(stack):
     return mongodb_hosts_info, private_ips
 
 
-# The root login argument each key argument fills from the project's
+# The root login argument each key argument fills from the run_definition's
 # resolved input variables.
 LOGIN_KEYS = {
     "mongodb_username": "mongodb_username_key",
@@ -82,7 +82,7 @@ LOGIN_KEYS = {
 
 
 def _set_login_from_inputvars(stack):
-    """Fill mongodb_username / mongodb_password from the project's input
+    """Fill mongodb_username / mongodb_password from the run_definition's input
     variables when their key argument names a key of them; otherwise the
     argument's own value stays (_random by default). The error never echoes
     the key argument: a literal credential passed by mistake stays out of
@@ -92,7 +92,7 @@ def _set_login_from_inputvars(stack):
             continue
         value = stack.inputvars.get(stack.get_attr(key))
         if not value:
-            raise ValueError(f"{key} names no key of the project's input variables")
+            raise ValueError(f"{key} names no key of the Run Workflow's input variables")
         stack.set_variable(login, value)
 
 
@@ -129,7 +129,7 @@ def run(stackargs):
 
     stack.parse.add_optional(key="mongodb_username", default="_random")
     stack.parse.add_optional(key="mongodb_password", default="_random")
-    # each names a key of the project's input variables that holds the login
+    # each names a key of the run_definition's input variables that holds the login
     stack.parse.add_optional(key="mongodb_username_key", types="str", default=None)
     stack.parse.add_optional(key="mongodb_password_key", types="str", default=None)
     stack.parse.add_optional(key="mongodb_data_dir", default="/var/lib/mongodb")

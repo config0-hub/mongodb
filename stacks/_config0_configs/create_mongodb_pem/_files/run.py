@@ -21,6 +21,7 @@ def run(stackargs):
 
     # Instantiate authoring stack
     stack = newStack(stackargs)
+    stack.archive.run_timeout = 600
 
     # Add default variables
     stack.parse.add_required(key="basename")

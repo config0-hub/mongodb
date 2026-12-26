@@ -83,7 +83,7 @@ class Main(newSchedStack):
                                 tags="mongo_replica",
                                 default="_random")
 
-        # each names a key of the project's input variables that holds the
+        # each names a key of the run_definition's input variables that holds the
         # login; mongodb_replica_ubuntu reads the value, so no order carries it
         self.parse.add_optional(key="mongodb_username_key",
                                 types="str",
@@ -238,7 +238,7 @@ class Main(newSchedStack):
     def schedule(self):
         sched = self.new_schedule()
         sched.job = "pem"
-        sched.archive.timeout = 1800
+        sched.archive.run_timeout = 600
         sched.archive.timewait = 120
         sched.human_description = "Create and upload MongoDB PEM"
         sched.on_success = ["keyfile"]
@@ -246,7 +246,7 @@ class Main(newSchedStack):
 
         sched = self.new_schedule()
         sched.job = "keyfile"
-        sched.archive.timeout = 1800
+        sched.archive.run_timeout = 600
         sched.archive.timewait = 120
         sched.human_description = "Create and upload MongoDB keyfile"
         sched.on_success = ["create"]
@@ -254,7 +254,7 @@ class Main(newSchedStack):
 
         sched = self.new_schedule()
         sched.job = "create"
-        sched.archive.timeout = 2400
+        sched.archive.run_timeout = 2700
         sched.archive.timewait = 120
         sched.human_description = "Create MongoDB replica set"
         sched.conditions.dependency = ["pem", "keyfile"]

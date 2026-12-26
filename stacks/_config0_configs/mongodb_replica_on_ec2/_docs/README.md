@@ -39,8 +39,8 @@ A missing or empty value stops the install.
 | aws_default_region | Default AWS region | `us-east-1` |
 | mongodb_username | MongoDB admin username | `_random` |
 | mongodb_password | MongoDB admin password | `_random` |
-| mongodb_username_key | Key of the project's input-variable set that holds the admin username; replaces `mongodb_username` | `null` |
-| mongodb_password_key | Key of the project's input-variable set that holds the admin password; replaces `mongodb_password` | `null` |
+| mongodb_username_key | Key of the run_definition's input-variable set that holds the admin username; replaces `mongodb_username` | `null` |
+| mongodb_password_key | Key of the run_definition's input-variable set that holds the admin password; replaces `mongodb_password` | `null` |
 | associate_public_ip_address | Associate public IP address with instance | `false` |
 | instance_type | EC2 instance type | `t3.micro` |
 | disksize | Root disk size in GiB | `20` |
