@@ -15,35 +15,35 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-def run(stackargs):
-    """Create MongoDB SSL keys."""
+def run(workflowargs):
+
     import json
 
-    # Instantiate authoring stack
-    stack = newStack(stackargs)
-    stack.archive.run_timeout = 600
+    # instantiate authoring workflow
+    workflow = newWorkflow(workflowargs)
+    workflow.archive.run_timeout = 600
 
     # Add default variables
-    stack.parse.add_required(key="basename")
+    workflow.parse.add_required(key="basename")
 
     # Add script dependencies
-    stack.add_script('config0-hub:::mongodb::create_keys', 'create_keys')
+    workflow.add_script('config0-hub:::mongodb::create_keys', 'create_keys')
 
     # Initialize
-    stack.init_variables()
-    stack.init_scripts()
+    workflow.init_variables()
+    workflow.init_scripts()
 
     env_vars = {
-        "NAME": stack.basename,
-        "SSL_OP": "create_ssl_combined"
+        "NAME": workflow.basename,
+        "SSL_OP": "create"
     }
 
     inputargs = {
         "display": True,
-        "human_description": 'Create mongodb.pem for MongoDB SSL',
+        "human_description": 'Create mongodb_keyfile for MongoDb replication',
         "env_vars": json.dumps(env_vars)
     }
 
-    stack.create_keys.resource_exec(**inputargs)
+    workflow.create_keys.resource_exec(**inputargs)
 
-    return stack.get_results()
+    return workflow.get_results()

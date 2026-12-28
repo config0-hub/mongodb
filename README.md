@@ -7,5 +7,5 @@ The Ansible wrapper installs `ansible-core` if needed and runs the playbooks in
 replica roles and the base64-encoded keyfile and PEM contents.
 
 `create_mongodb_keyfile` and `create_mongodb_pem` call
-`scripts/_config0_configs/_bin/create_keys`. The first stack creates a shared
+`scripts/_config0_configs/_bin/create_keys`. The first workflow creates a shared
 replica key. The second creates a combined TLS certificate and private key.

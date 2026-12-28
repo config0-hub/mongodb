@@ -1,6 +1,6 @@
 # Configure a MongoDB replica set on Ubuntu
 
-The stack looks up `<mongodb_cluster>.pem` and `<mongodb_cluster>_keyfile`.
+The workflow looks up `<mongodb_cluster>.pem` and `<mongodb_cluster>_keyfile`.
 It attaches the EBS volumes, formats and mounts them, then installs MongoDB 9.0.
 Each stage runs across all hosts in parallel and waits for all hosts to finish.
 The SSM executor runs Ansible locally on each host.
@@ -41,7 +41,7 @@ remaining hosts as secondaries.
 
 ## Dependencies
 
-### Substacks
+### Subworkflows
 
 - `config0-hub:::aws_storage::ebs_volume_attach`
 

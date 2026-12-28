@@ -16,10 +16,10 @@
 """
 
 
-class Main(newSchedStack):
+class Main(newSchedWorkflow):
 
-    def __init__(self, stackargs):
-        newSchedStack.__init__(self, stackargs)
+    def __init__(self, workflowargs):
+        newSchedWorkflow.__init__(self, workflowargs)
 
         self.parse.add_required(key="mongodb_cluster",
                                 types="str",
@@ -142,57 +142,57 @@ class Main(newSchedStack):
                                 tags="mongo_replica",
                                 default="xfs")
 
-        self.stack.add_substack("config0-hub:::aws::aws_ec2_server")
-        self.stack.add_substack("config0-hub:::mongodb::create_mongodb_pem")
-        self.stack.add_substack("config0-hub:::mongodb::create_mongodb_keyfile")
-        self.stack.add_substack("config0-hub:::mongodb::mongodb_replica_ubuntu")
+        self.workflow.add_subworkflow("config0-hub:::aws::aws_ec2_server")
+        self.workflow.add_subworkflow("config0-hub:::mongodb::create_mongodb_pem")
+        self.workflow.add_subworkflow("config0-hub:::mongodb::create_mongodb_keyfile")
+        self.workflow.add_subworkflow("config0-hub:::mongodb::mongodb_replica_ubuntu")
 
-        self.stack.init_substacks()
+        self.workflow.init_subworkflows()
 
     def _set_hostname_base(self):
-        self.stack.set_variable(
+        self.workflow.set_variable(
             "hostname_base",
-            f"{self.stack.mongodb_cluster}-replica"
+            f"{self.workflow.mongodb_cluster}-replica"
         )
 
     def run_pem(self):
-        self.stack.init_variables()
+        self.workflow.init_variables()
 
-        return self.stack.create_mongodb_pem.insert(
+        return self.workflow.create_mongodb_pem.insert(
             display=True,
-            arguments={"basename": self.stack.mongodb_cluster}
+            arguments={"basename": self.workflow.mongodb_cluster}
         )
 
     def run_keyfile(self):
-        self.stack.init_variables()
+        self.workflow.init_variables()
 
-        return self.stack.create_mongodb_keyfile.insert(
+        return self.workflow.create_mongodb_keyfile.insert(
             display=True,
-            arguments={"basename": self.stack.mongodb_cluster}
+            arguments={"basename": self.workflow.mongodb_cluster}
         )
 
     def _get_create_arguments(self):
-        arguments = self.stack.get_tagged_vars(tag="create_vm", output="dict")
+        arguments = self.workflow.get_tagged_vars(tag="create_vm", output="dict")
 
-        if self.stack.get_attr("ami"):
-            arguments["ami"] = self.stack.ami
-        elif self.stack.get_attr("ami_filter") and self.stack.get_attr("ami_owner"):
-            arguments["ami_filter"] = self.stack.ami_filter
-            arguments["ami_owner"] = self.stack.ami_owner
+        if self.workflow.get_attr("ami"):
+            arguments["ami"] = self.workflow.ami
+        elif self.workflow.get_attr("ami_filter") and self.workflow.get_attr("ami_owner"):
+            arguments["ami_filter"] = self.workflow.ami_filter
+            arguments["ami_owner"] = self.workflow.ami_owner
 
         return arguments
 
     def run_create(self):
-        self.stack.init_variables()
+        self.workflow.init_variables()
         self._set_hostname_base()
 
-        self.stack.set_parallel()
+        self.workflow.set_parallel()
         mongodb_hosts = []
 
-        for num in range(int(self.stack.num_of_replicas)):
-            hostname = f"{self.stack.hostname_base}-num-{num}".replace("_", "-")
+        for num in range(int(self.workflow.num_of_replicas)):
+            hostname = f"{self.workflow.hostname_base}-num-{num}".replace("_", "-")
             volume_name = (
-                f"{hostname}-{self.stack.volume_mountpoint}"
+                f"{hostname}-{self.workflow.volume_mountpoint}"
                 .replace("/", "-")
                 .replace(".", "-")
             )
@@ -202,26 +202,26 @@ class Main(newSchedStack):
             arguments["hostname"] = hostname
             arguments["volume_name"] = volume_name  # ref 45304958324
 
-            self.stack.aws_ec2_server.insert(
+            self.workflow.aws_ec2_server.insert(
                 display=True,
                 arguments=arguments,
                 automation_phase="infrastructure",
                 human_description=f"Creating hostname {hostname} on EC2"
             )
 
-        self.stack.unset_parallel(wait_all=True)
+        self.workflow.unset_parallel(wait_all=True)
 
-        arguments = self.stack.get_tagged_vars(
+        arguments = self.workflow.get_tagged_vars(
             tag="mongo_replica",
             output="dict"
         )
         arguments["mongodb_hosts"] = mongodb_hosts
-        arguments["mongodb_data_dir"] = self.stack.volume_mountpoint
+        arguments["mongodb_data_dir"] = self.workflow.volume_mountpoint
 
-        if self.stack.get_attr("publish_to_saas"):
+        if self.workflow.get_attr("publish_to_saas"):
             arguments["publish_to_saas"] = True
 
-        return self.stack.mongodb_replica_ubuntu.insert(
+        return self.workflow.mongodb_replica_ubuntu.insert(
             display=True,
             arguments=arguments,
             automation_phase="infrastructure",

@@ -5,9 +5,9 @@ in that order. The `create` job launches the EC2 instances in parallel, then
 waits for all of them before calling `mongodb_replica_ubuntu` to attach data
 volumes and configure MongoDB 9.0 through SSM.
 
-The caller supplies the `instance_profile_name`, `managed_tag_key`, and `managed_tag_value` promoted by the `ssm_ec2_exec_eventbridge_install` resource record. The EC2 stack records those values on every server so host orders can target the instance through SSM.
+The caller supplies the `instance_profile_name`, `managed_tag_key`, and `managed_tag_value` promoted by the `ssm_ec2_exec_eventbridge_install` resource record. The EC2 workflow records those values on every server so host orders can target the instance through SSM.
 
-By default the stack generates an admin username and password. To supply your
+By default the workflow generates an admin username and password. To supply your
 own, reference an input-variable set under `inputvars:` in `config0.yaml`.
 Set `mongodb_username_key` and `mongodb_password_key` to the key names in that
 set. The host orders use secret references instead of the login values.
@@ -52,7 +52,7 @@ A missing or empty value stops the install.
 
 ## Dependencies
 
-### Substacks
+### Subworkflows
 
 - `config0-hub:::aws::aws_ec2_server`
 - `config0-hub:::mongodb::create_mongodb_pem`
