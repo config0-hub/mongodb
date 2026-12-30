@@ -15,26 +15,18 @@
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-def run(workflowargs):
-
+def run(wf):
     import json
 
-    # instantiate authoring workflow
-    workflow = newWorkflow(workflowargs)
-    workflow.archive.run_timeout = 600
+    wf.run_timeout = 600
 
-    # Add default variables
-    workflow.parse.add_required(key="basename")
+    basename = wf.required("basename")
 
     # Add script dependencies
-    workflow.add_script('config0-hub:::mongodb::create_keys', 'create_keys')
-
-    # Initialize
-    workflow.init_variables()
-    workflow.init_scripts()
+    wf.add_script('config0-hub:::mongodb::create_keys', 'create_keys')
 
     env_vars = {
-        "NAME": workflow.basename,
+        "NAME": basename,
         "SSL_OP": "create"
     }
 
@@ -44,6 +36,4 @@ def run(workflowargs):
         "env_vars": json.dumps(env_vars)
     }
 
-    workflow.create_keys.resource_exec(**inputargs)
-
-    return workflow.get_results()
+    wf.scripts.create_keys.resource_exec(**inputargs)

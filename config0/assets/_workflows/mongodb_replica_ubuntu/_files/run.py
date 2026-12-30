@@ -21,7 +21,7 @@ def _get_mongodb_pem(workflow):
         "must_exists": True,
         "resource_type": "ssl_pem_combined",
         "provider": "openssl",
-        "name": f"{workflow.mongodb_cluster}.pem",
+        "name": f"{workflow.vars.mongodb_cluster}.pem",
         "serialize_fields": ["contents"]
     }
     return workflow.get_resource(**lookup)["contents"]
@@ -33,7 +33,7 @@ def _get_mongodb_keyfile(workflow):
         "must_exists": True,
         "provider": "openssl",
         "resource_type": "symmetric_key",
-        "name": f"{workflow.mongodb_cluster}_keyfile",
+        "name": f"{workflow.vars.mongodb_cluster}_keyfile",
         "serialize_fields": ["contents"]
     }
     return workflow.get_resource(**lookup)["contents"]
@@ -49,13 +49,13 @@ def _get_mongodb_hosts(workflow):
         "resource_type": "server"
     }
 
-    for mongodb_host in workflow.to_list(workflow.mongodb_hosts):
+    for mongodb_host in workflow.to_list(workflow.vars.mongodb_hosts):
         lookup["hostname"] = mongodb_host
         host_info = list(workflow.get_resource(**lookup))[0]
 
         # ref 45304958324
         volume_name = (
-            f"{mongodb_host}-{workflow.volume_mountpoint}"
+            f"{mongodb_host}-{workflow.vars.volume_mountpoint}"
             .replace("/", "-")
             .replace(".", "-")
         )
@@ -101,11 +101,11 @@ def _mongodb_env_vars(workflow, private_ips):
         "METHOD": "create",
         "ANS_VAR_mongodb_pem": "secret:::mongodb_pem",
         "ANS_VAR_mongodb_keyfile": "secret:::mongodb_keyfile",
-        "ANS_VAR_mongodb_port": workflow.mongodb_port,
-        "ANS_VAR_mongodb_dbpath": workflow.mongodb_data_dir,
-        "ANS_VAR_mongodb_storage_engine": workflow.mongodb_storage_engine,
-        "ANS_VAR_mongodb_bind_ip": workflow.mongodb_bind_ip,
-        "ANS_VAR_mongodb_logpath": workflow.mongodb_logpath,
+        "ANS_VAR_mongodb_port": workflow.vars.mongodb_port,
+        "ANS_VAR_mongodb_dbpath": workflow.vars.mongodb_data_dir,
+        "ANS_VAR_mongodb_storage_engine": workflow.vars.mongodb_storage_engine,
+        "ANS_VAR_mongodb_bind_ip": workflow.vars.mongodb_bind_ip,
+        "ANS_VAR_mongodb_logpath": workflow.vars.mongodb_logpath,
         "ANS_VAR_mongodb_username": "secret:::mongodb_username",
         "ANS_VAR_mongodb_password": "secret:::mongodb_password",
         "ANS_VAR_mongodb_primary_ip": private_ips[0],
@@ -116,96 +116,89 @@ def _mongodb_env_vars(workflow, private_ips):
     }
 
 
-def run(workflowargs):
+def run(wf):
     import json
 
-    workflow = newWorkflow(workflowargs)
-
-    workflow.parse.add_required(key="mongodb_hosts")
-    workflow.parse.add_required(key="mongodb_cluster")
-    workflow.parse.add_required(key="aws_default_region")
+    wf.required("mongodb_hosts")
+    wf.required("mongodb_cluster")
+    aws_default_region = wf.required("aws_default_region")
     # selects the ssm_ec2_exec_eventbridge install the host orders run through
-    workflow.parse.add_required(key="install_name")
-
-    workflow.parse.add_optional(key="mongodb_username", default="_random")
-    workflow.parse.add_optional(key="mongodb_password", default="_random")
+    install_name = wf.required("install_name")
+    wf.optional("mongodb_username", default="_random")
+    wf.optional("mongodb_password", default="_random")
     # each names a key of the run_definition's input variables that holds the login
-    workflow.parse.add_optional(key="mongodb_username_key", types="str", default=None)
-    workflow.parse.add_optional(key="mongodb_password_key", types="str", default=None)
-    workflow.parse.add_optional(key="mongodb_data_dir", default="/var/lib/mongodb")
-    workflow.parse.add_optional(key="mongodb_storage_engine", default="wiredTiger")
-    workflow.parse.add_optional(key="mongodb_port", default="27017")
-    workflow.parse.add_optional(key="mongodb_bind_ip", default="0.0.0.0")
-    workflow.parse.add_optional(key="mongodb_logpath", default="/var/log/mongodb/mongod.log")
-    workflow.parse.add_optional(key="publish_creds", types="bool", default=False)
-    workflow.parse.add_optional(key="publish_to_saas", default="null")
-    workflow.parse.add_optional(key="volume_mountpoint", default="/var/lib/mongodb")
-    workflow.parse.add_optional(key="volume_fstype", default="xfs")
-    workflow.parse.add_optional(key="device_name", default="/dev/xvdc")
-    workflow.parse.add_optional(key="cloud_tags_hash", default="null")
+    wf.optional("mongodb_username_key", types="str", default=None)
+    wf.optional("mongodb_password_key", types="str", default=None)
+    wf.optional("mongodb_data_dir", default="/var/lib/mongodb")
+    wf.optional("mongodb_storage_engine", default="wiredTiger")
+    wf.optional("mongodb_port", default="27017")
+    wf.optional("mongodb_bind_ip", default="0.0.0.0")
+    wf.optional("mongodb_logpath", default="/var/log/mongodb/mongod.log")
+    wf.optional("publish_creds", types="bool", default=False)
+    wf.optional("publish_to_saas", default="null")
+    volume_mountpoint = wf.optional("volume_mountpoint", default="/var/lib/mongodb")
+    volume_fstype = wf.optional("volume_fstype", default="xfs")
+    device_name = wf.optional("device_name", default="/dev/xvdc")
+    cloud_tags_hash = wf.optional("cloud_tags_hash", default="null")
 
-    workflow.add_subworkflow("config0-hub:::aws_storage::ebs_volume_attach")
+    wf.add_subworkflow("config0-hub:::aws_storage::ebs_volume_attach")
 
-    workflow.add_hostgroups("config0-hub:::aws_storage::config_vol", "config_vol")
-    workflow.add_hostgroups(
+    wf.add_hostgroups("config0-hub:::aws_storage::config_vol", "config_vol")
+    wf.add_hostgroups(
         "config0-hub:::mongodb::ubuntu_vendor_setup",
         "ubuntu_vendor_setup"
     )
-    workflow.add_hostgroups(
+    wf.add_hostgroups(
         "config0-hub:::mongodb::ubuntu_vendor_init_replica",
         "ubuntu_vendor_init_replica"
     )
 
-    workflow.init_variables()
-    workflow.init_hostgroups()
-    workflow.init_subworkflows()
+    _set_login_from_inputvars(wf)
 
-    _set_login_from_inputvars(workflow)
+    mongodb_pem = _get_mongodb_pem(wf)
+    mongodb_keyfile = _get_mongodb_keyfile(wf)
+    mongodb_hosts_info, private_ips = _get_mongodb_hosts(wf)
 
-    mongodb_pem = _get_mongodb_pem(workflow)
-    mongodb_keyfile = _get_mongodb_keyfile(workflow)
-    mongodb_hosts_info, private_ips = _get_mongodb_hosts(workflow)
+    wf.add_secret(name="mongodb_pem", value=mongodb_pem)
+    wf.add_secret(name="mongodb_keyfile", value=mongodb_keyfile)
+    wf.add_secret(name="mongodb_username", value=wf.vars.mongodb_username)
+    wf.add_secret(name="mongodb_password", value=wf.vars.mongodb_password)
 
-    workflow.add_secret(name="mongodb_pem", value=mongodb_pem)
-    workflow.add_secret(name="mongodb_keyfile", value=mongodb_keyfile)
-    workflow.add_secret(name="mongodb_username", value=workflow.mongodb_username)
-    workflow.add_secret(name="mongodb_password", value=workflow.mongodb_password)
-
-    workflow.set_parallel()
+    wf.set_parallel()
 
     for host_info in mongodb_hosts_info:
         overide_values = {
-            "device_name": workflow.device_name,
-            "aws_default_region": workflow.aws_default_region,
+            "device_name": device_name,
+            "aws_default_region": aws_default_region,
             "volume_name": host_info["volume_name"],
             "hostname": host_info["hostname"]
         }
 
-        if workflow.get_attr("cloud_tags_hash"):
-            overide_values["cloud_tags_hash"] = workflow.cloud_tags_hash
+        if wf.get_attr("cloud_tags_hash"):
+            overide_values["cloud_tags_hash"] = cloud_tags_hash
 
-        workflow.ebs_volume_attach.insert(
+        wf.workflows.ebs_volume_attach.insert(
             display=None,
             overide_values=overide_values,
             automation_phase="infrastructure",
             human_description="Attach the MongoDB EBS volume"
         )
 
-    workflow.unset_parallel(wait_all=True)
-    workflow.set_parallel()
+    wf.unset_parallel(wait_all=True)
+    wf.set_parallel()
 
     for host_info in mongodb_hosts_info:
-        workspace_id = workflow.random_id(size=10)
+        workspace_id = wf.random_id(size=10)
         env_vars = {
             "METHOD": "create",
-            "ANS_VAR_fstype": workflow.volume_fstype,
-            "ANS_VAR_mountpoint": workflow.volume_mountpoint,
+            "ANS_VAR_fstype": volume_fstype,
+            "ANS_VAR_mountpoint": volume_mountpoint,
             "ANS_VAR_exec_ymls": (
                 "entry_point/20-format.yml,entry_point/30-mount.yml"
             )
         }
 
-        workflow.add_groups_to_host(
+        wf.add_groups_to_host(
             display=True,
             human_description=(
                 f"Format and mount the MongoDB volume on {host_info['hostname']}"
@@ -214,44 +207,41 @@ def run(workflowargs):
             workspace_id=workspace_id,
             automation_phase="infrastructure",
             hostname=host_info["hostname"],
-            install_name=workflow.install_name,
-            groups=workflow.config_vol
+            install_name=install_name,
+            groups=wf.config_vol
         )
 
-    workflow.unset_parallel(wait_all=True)
+    wf.unset_parallel(wait_all=True)
 
-    base_env_vars = _mongodb_env_vars(
-        workflow,
-        private_ips
-    )
+    base_env_vars = _mongodb_env_vars(wf, private_ips)
     mongodb_groups = [
-        workflow.ubuntu_vendor_setup,
-        workflow.ubuntu_vendor_init_replica
+        wf.ubuntu_vendor_setup,
+        wf.ubuntu_vendor_init_replica
     ]
     host_workspace_ids = {
-        host_info["hostname"]: workflow.random_id(size=10)
+        host_info["hostname"]: wf.random_id(size=10)
         for host_info in mongodb_hosts_info
     }
 
-    workflow.set_parallel()
+    wf.set_parallel()
 
     for host_info in mongodb_hosts_info:
         workspace_id = host_workspace_ids[host_info["hostname"]]
         env_vars = base_env_vars.copy()
         env_vars["ANS_VAR_exec_ymls"] = "entry_point/20-mongo-setup.yml"
 
-        workflow.add_groups_to_host(
+        wf.add_groups_to_host(
             display=True,
             human_description=f"Install MongoDB on {host_info['hostname']}",
             env_vars=json.dumps(env_vars),
             workspace_id=workspace_id,
             automation_phase="infrastructure",
             hostname=host_info["hostname"],
-            install_name=workflow.install_name,
+            install_name=install_name,
             groups=mongodb_groups
         )
 
-    workflow.unset_parallel(wait_all=True)
+    wf.unset_parallel(wait_all=True)
 
     primary_exec_ymls = ["entry_point/30-mongo-init-replica.yml"]
     if private_ips[1:]:
@@ -262,32 +252,30 @@ def run(workflowargs):
     env_vars = base_env_vars.copy()
     env_vars["ANS_VAR_exec_ymls"] = ",".join(primary_exec_ymls)
 
-    workflow.add_groups_to_host(
+    wf.add_groups_to_host(
         display=True,
         human_description="Initialize the MongoDB replica set",
         env_vars=json.dumps(env_vars),
         workspace_id=workspace_id,
         automation_phase="infrastructure",
         hostname=primary_hostname,
-        install_name=workflow.install_name,
+        install_name=install_name,
         groups=mongodb_groups
     )
 
-    if workflow.get_attr("publish_to_saas"):
+    if wf.get_attr("publish_to_saas"):
         publish_vars = {
-            "mongodb_cluster": workflow.mongodb_cluster,
-            "mongodb_port": workflow.mongodb_port,
-            "mongodb_data_dir": workflow.mongodb_data_dir,
-            "mongodb_storage_engine": workflow.mongodb_storage_engine,
-            "mongodb_bind_ip": workflow.mongodb_bind_ip,
-            "mongodb_logpath": workflow.mongodb_logpath,
+            "mongodb_cluster": wf.vars.mongodb_cluster,
+            "mongodb_port": wf.vars.mongodb_port,
+            "mongodb_data_dir": wf.vars.mongodb_data_dir,
+            "mongodb_storage_engine": wf.vars.mongodb_storage_engine,
+            "mongodb_bind_ip": wf.vars.mongodb_bind_ip,
+            "mongodb_logpath": wf.vars.mongodb_logpath,
             "mongodb_private_ips": ",".join(private_ips)
         }
 
-        if workflow.get_attr("publish_creds"):
-            publish_vars["mongodb_username"] = workflow.mongodb_username
-            publish_vars["mongodb_password"] = workflow.mongodb_password
+        if wf.get_attr("publish_creds"):
+            publish_vars["mongodb_username"] = wf.vars.mongodb_username
+            publish_vars["mongodb_password"] = wf.vars.mongodb_password
 
-        workflow.output_to_ui(publish_vars)
-
-    return workflow.get_results()
+        wf.output_to_ui(publish_vars)
